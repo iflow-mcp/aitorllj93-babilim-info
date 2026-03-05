@@ -1,11 +1,20 @@
 import OpenAI from "openai";
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY
-});
+let openai: OpenAI | null = null;
+
+function getOpenAIClient(): OpenAI {
+  if (!openai) {
+    const apiKey = process.env.OPENAI_API_KEY;
+    if (!apiKey) {
+      throw new Error("OPENAI_API_KEY environment variable is required for image generation");
+    }
+    openai = new OpenAI({ apiKey });
+  }
+  return openai;
+}
 
 export default async function generateImage(prompt: string): Promise<string> {
-  const result = await openai.images.generate({
+  const result = await getOpenAIClient().images.generate({
     model: "gpt-image-1",
     prompt,
     quality: 'high',
